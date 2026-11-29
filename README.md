@@ -38,11 +38,12 @@ Adaptamos el modelo de segregación de Schelling a este problema.
 
 
 ## supuestos
-- suponemos un presupuesto fijo y limitado, por ende una cantidad fija de bocinas
+- suponemos un presupuesto fijo y limitado, por ende una cantidad fija de bocinas.
 
-- suponemos [ ] bocinas por tesela, y que estan espaciadas de la manera mas efectiva dentro de la misma tesela
+- suponemos que por tesela hay un valor fijo promedio de sonido y de volumen de bocinas. El ruido se calcula con un promedio de los datos simulados con NoiseModelling, y el volumen
+de bocinas depende de la cantidad de bocinas por tesela.
 
-- las teselas vacías de población no pueden tener una bocina
+- las teselas vacías de población no pueden tener una bocina. La superficie de estas teselas no se cuenta.
 
 
 
