@@ -125,7 +125,8 @@ Utilizamos la libreria de Java, NoiseModelling, para simular datos de ruido en l
 
 ### datos poblacionales de CDMX
 Datos oficiales proporcionados por el gobierno de México, de parte del Instituto de Planeación Democrática y Prospectiva (IPDP).
-https://datos.cdmx.gob.mx/dataset/teselas-de-500-m-para-la-ciudad-de-mexico
+
+[página oficial](https://datos.cdmx.gob.mx/dataset/teselas-de-500-m-para-la-ciudad-de-mexico)
 
 ### Bibliografía adicional
 Bibliografía adicional de investigación y documentación está anexada en `documentacion`
