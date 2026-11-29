@@ -6,15 +6,43 @@ Adaptamos el modelo de segregación de Schelling a este problema.
 
 
 ## fuentes de datos
-- Datos de ruido generados con NoiseModelling en Java
+- ### Densidad de población y población total de la CDMX separado en teselas de 500 metros
+    - teselas de 500 m: 500 m es tanto la altura como la distancia exacta entre los centros de dos hexágonos vecinos. Son hexágonos de las siguientes propiedades
+        
+        - altura: 500 m
 
-- Densidad de población y población total de la CDMX separado en teselas de 500m
+        - ancho total (vertice a vertice): 577.35 m
+
+        - lado: 288.68 m
+
+        - apotema: 250 m
+
+        - area: 216,506.35 m² = 21.65 ha
+
+    - estan en sistema de coordenadas UTM
+
+    - atributos:
+        | Atributo | Tipo en DBF | Significado | Rango / valores observados |
+        |---|---|---|---|
+        | `Count_` | Entero (N 10,0) | ID de la tesela | [ 1, 3,623 ] |
+        | `Sum_POB1` | Entero (N 10,0) | Población dentro del hexágono | [ 1, 14,471 ] |
+        | `sup_ha` | Decimal (N 11,3) | Superficie de la tesela en hectáreas, constante | 21.651 |
+        | `den_ha` | Decimal (N 11,3) | Densidad (poblacion / superficie) | [ 0.046, 668.376 ] |
+
+    - poblacion total: 8,810,428 (suma de poblaciones individuales)
+    
+    - area total: 784,402,506.05 m2 = 78,437.95 ha = 784.4025 km2
+
+
+- ### Datos de ruido generados con NoiseModelling en Java
 
 
 ## supuestos
 - suponemos un presupuesto fijo y limitado, por ende una cantidad fija de bocinas
 
 - suponemos [ ] bocinas por tesela, y que estan espaciadas de la manera mas efectiva dentro de la misma tesela
+
+- las teselas vacías de población no pueden tener una bocina
 
 
 
@@ -36,6 +64,9 @@ S = ( r - v >= s ) , umbral de sonido suficiente o no suficiente. Variable binar
 
 a = poblacion alertada
 
+A = poblacion alertada total
+
+F = A / P 100% = porcentaje total de personas alertadas
 
 
 
@@ -45,7 +76,7 @@ si S (la area esta alertada), entonces
 A = A + p
 si no, no se suma
 
-buscamos maximizar A con determinado numero de n. Vamos a hacer el movimiento aleatorio de schelling y vamos a ver donde se estanca la curva de satisfaccion.
+buscamos maximizar A con determinado numero de n. Vamos a hacer el movimiento aleatorio de schelling y vamos a ver donde se estanca la curva de proporción final F.
 
 
 
