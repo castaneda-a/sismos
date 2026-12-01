@@ -1,4 +1,8 @@
 """Dashboard comparativo de las selecciones de postes. La cartografía se descarga al navegar."""
+from io import BytesIO
+from base64 import b64encode
+from PIL import Image
+from geometria_cobertura import proporcion_cubierta
 from math import pi
 from pathlib import Path
 
@@ -12,7 +16,7 @@ from matplotlib import colors
 from pyproj import Transformer
 
 
-def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None):
+def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None, parametros_sa=None):
     """Representa en Web Mercator los resultados calculados en UTM zona 14N."""
     datos = seleccion.reset_index(drop=True)
     ids = datos.id_sitio.to_numpy(dtype=int)
@@ -63,6 +67,12 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None):
         const mPorPixel=(p.x_range.end-p.x_range.start)/p.inner_width;
         marcas.glyph.size=Math.max(2,Math.min(8,100/mPorPixel));
     """))
+    # La plantilla dibuja el icono sobre estos blancos de selección.
+    resaltado = ColumnDataSource(dict(xs=[], ys=[]), name="hex_resaltado")
+    p.patches("xs","ys",source=resaltado,fill_alpha=0.08,fill_color="#ffca40",
+              line_color="#172e75",line_width=3)
+    pin = ColumnDataSource(dict(x=[],y=[]),name="direccion_pin")
+    p.scatter("x","y",source=pin,marker="diamond",size=15,color="#ab1560",line_color="white")
     foco = ColumnDataSource(dict(x=[],y=[],r=[]),name="foco")
     p.circle("x","y",radius="r",source=foco,fill_color="#ffaf42",fill_alpha=0.26,
              line_color="#9f361b",line_width=2)
@@ -79,7 +89,7 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None):
             raise ValueError("La cobertura por tesela no coincide con el total del método.")
         return dict(postes=postes, habitantes=f"{habitantes:,.0f}",
                     porcentaje=f"{habitantes/sum(malla.poblacion):.2%}",
-                    cantidad=len(sitios), colores=[colors.to_hex(c) for c in paleta(np.asarray(cobertura))])
+                    cantidad=len(sitios), fracciones=np.asarray(cobertura).tolist(), colores=[colors.to_hex(c) for c in paleta(np.asarray(cobertura))])
     escenarios = {"Greedy": escenario(ids, fracciones, total)}
     for nombre, corrida in (corridas_sa or {}).items():
         sitios = np.asarray(corrida.seleccion, dtype=int)
@@ -87,7 +97,26 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None):
                                        datos_postes(sitios))
     entorno = Environment(loader=FileSystemLoader(Path(__file__).parent),
                           autoescape=select_autoescape(default=True))
+    icono = Image.open(Path(__file__).with_name("Icono de Poste.jfif")).convert("RGBA")
+    icono.thumbnail((72, 72), Image.Resampling.LANCZOS)
+    pix = np.array(icono)
+    pix[:,:,3] = np.clip(pix[:,:,:3].max(axis=2).astype(float)*12, 0, 255)
+    buffer = BytesIO()
+    Image.fromarray(pix).save(buffer, format="PNG")
+    # Los anillos de la malla fueron verificados como hexágonos congruentes
+    # con la misma orientación. Siete bits permiten tabular la unión exacta.
+    fila = malla.candidatos_por_tesela[0]
+    tabla = [proporcion_cubierta(malla.vertices[0], [malla.xy[j] for i,j in enumerate(fila)
+                              if mascara & (1 << i)], malla.radio) for mascara in range(128)]
+    tabla = [1.0 if f >= 1-1e-12 else f for f in tabla]
+    parametros = dict(pasos=250000, semilla=42, temperatura_inicial=30., temperatura_final=.1)
+    parametros.update(parametros_sa or {})
     pagina = entorno.get_template("panel_postes.html.j2").render(
+        catalogo=datos_postes(np.arange(len(malla.xy))), filas=malla.candidatos_por_tesela.tolist(),
+        tabla=tabla, parametros=parametros, maximo=len(malla.xy)-1,
+        paleta=[colors.to_hex(c) for c in paleta(np.linspace(0,1,256))],
+        fid=malla.id_fuente.tolist(), poblaciones=malla.poblacion.tolist(),
+        icono="data:image/png;base64,"+b64encode(buffer.getvalue()).decode(),
         escenarios=escenarios, recursos=INLINE.render(), script=script, mapa=div, k=len(ids),
         numero=f"{len(ids):,}", poblacion=f"{total:,.0f}",
         porcentaje=f"{total/sum(malla.poblacion):.2%}", teselas=f"{len(hx):,}",
