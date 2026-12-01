@@ -1,2 +1,10 @@
 openspec/
 .venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+!dashboard/dist/
+!dashboard/dist/index.html

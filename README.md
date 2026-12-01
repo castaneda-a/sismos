@@ -1,18 +1,39 @@
 # Sismos
 Modelaje matemático para optimizar el colocamiento de bocinas de alerta sísmica en la Ciudad de México (CDMX).
 
+## Estructura del proyecto
+```text
+sismos/
+├── datos/          Capas geográficas de la CDMX y resultados en CSV
+├── src/            Código fuente de los modelos en Python
+├── notebooks/      Cuaderno principal con análisis, gráficas y pruebas
+├── dashboard/      Mapa web interactivo para presentar los resultados
+└── docs/           Reporte técnico en LaTeX y diagrama del algoritmo
+```
+
+- Para ver los resultados directo en el navegador, abre [`dashboard/dist/index.html`](dashboard/dist/index.html).
+- Para instalar el entorno y ejecutar el cuaderno:
+  ```bash
+  uv sync
+  uv run jupyter lab notebooks/optimizacion_altoparlantes.ipynb
+  ```
+
 ## Modelos matemáticos
-Vamos a comparar dos modelos matemáticos para optimizar el posicionamiento de alertas sísmicas en la CDMX. 
+Vamos a comparar dos modelos matemáticos para optimizar el posicionamiento de alertas sísmicas en la CDMX. Ambos evalúan cuántos habitantes cubre un conjunto de bocinas de radio `200 m` sin contar doble las áreas donde se traslapan dos o más señales.
 1. El modelo greedy
 2. Recocido simulado
     - partiendo desde solución aleatoria
-    - partiendo desde desde solución greedy
+    - partiendo desde solución greedy
 
 ### Modelo greedy
-    Selecciona, en cada iteración, la ubicación que genera el mayor incremento inmediato en la población cubierta. Una vez instalado un altoparlante, no lo retira.
+Selecciona, en cada iteración, la ubicación que genera el mayor incremento inmediato en la población cubierta (`ganancia`). Una vez instalado un altoparlante, no lo retira.
+
+Para ser rápido, guarda las ganancias en una cola ordenada y, al instalar un poste, solo vuelve a calcular los hexágonos alcanzados por ese punto.
 
 ### Modelo Recocido
-    Comienza con la solución de Greedy o solución aleatoria y posteriormente permite intercambiar ubicaciones. Incluso puede aceptar temporalmente intercambios que reducen la cobertura, con el objetivo de explorar otras configuraciones y evitar quedarse limitado a la solución inicial.
+Comienza con la solución de Greedy o solución aleatoria (manteniendo fija la cantidad `k` de postes) y posteriormente permite intercambiar ubicaciones (`sale` por `entra`). Incluso puede aceptar temporalmente intercambios que reducen la cobertura, con el objetivo de explorar otras configuraciones y evitar quedarse limitado a la solución inicial.
+
+Acepta siempre las mejoras y acepta pérdidas temporales con probabilidad `exp(delta / t)`. La temperatura `t` baja gradualmente durante la corrida mientras se guarda la mejor solución encontrada.
 
 
 ## Fuente de datos
@@ -66,21 +87,68 @@ Vamos a comparar dos modelos matemáticos para optimizar el posicionamiento de a
 
 
 ## variables
-p = poblacion por tesela (de los datos del gobierno)
 
-P = poblacion total
+### Datos y malla (`teselas_candidatos.py`)
+| Variable | Qué representa |
+|---|---|
+| `radio` | Alcance circular de cada poste (`200 m`). |
+| `poblacion` | Habitantes dentro de cada hexágono (`Sum_POB1`). |
+| `areas` | Superficie de cada hexágono en $\text{m}^2$. |
+| `vertices` | Coordenadas de las 6 esquinas de cada hexágono. |
+| `xy` | Coordenadas de los `11,864` puntos candidatos (`3,623` centros y `8,241` vértices). |
+| `candidatos_por_tesela` | Los 7 sitios (centro y vértices) que alcanzan a cada hexágono. |
+| `teselas_por_candidato` | Qué hexágonos alcanza cada sitio candidato. |
+| `id_fuente` | Identificador original (`FID`) del hexágono en el archivo de datos. |
 
-n = numero de postes
+### Cálculo de cobertura (`geometria_cobertura.py`)
+| Variable | Qué representa |
+|---|---|
+| `area_cubierta` | Área en $\text{m}^2$ cubierta dentro de un hexágono sin contar traslapes doble. |
+| `proporcion_cubierta` | Fracción del hexágono cubierta por los postes (`0` a `1`). |
+| `mascara` | Número de 7 bits (`0` a `127`) que indica qué sitios del hexágono están activos. |
+| `fraccion_local` | Guarda en memoria la fracción ya calculada para cada pareja `(hexágono, mascara)`. |
 
-r = Ruido por tesela (simulado con Noisemodelling)
+### Modelo greedy (`seleccion_postes.py`)
+| Variable | Qué representa |
+|---|---|
+| `k` | Presupuesto máximo de postes (`7,000`). |
+| `fracciones` | Fracción cubierta actual de cada hexágono. |
+| `alternativas` | Nueva fracción que tendría un hexágono si se agrega un sitio vecino. |
+| `ganancia` | Habitantes adicionales que aporta instalar un sitio en ese momento. |
+| `cola` | Lista ordenada por mayor ganancia para elegir rápido el siguiente poste. |
+| `seleccionados` | Sitios elegidos en el orden en que se fueron instalando. |
+| `ganancias` | Aporte en habitantes de cada poste al momento de instalarlo. |
+| `acumulados` | Total de habitantes alertados acumulado paso a paso. |
+| `poblacion_total` | Población total de la capa (`8,810,428`). |
+| `motivo` | Razón por la que terminó (`presupuesto_agotado` o `cobertura_total`). |
 
-S = ( r - v >= s ) , umbral de sonido suficiente o no suficiente. Variable binaria (TRUE o FALSE)
+### Modelo recocido simulado (`recocido_simulado.py`)
+| Variable | Qué representa |
+|---|---|
+| `k` | Cantidad fija de postes en la solución (`7,000`). |
+| `inicial` | Selección de arranque (aleatoria o la solución de greedy). |
+| `pasos` | Número máximo de intercambios probados (`250,000`). |
+| `temperatura_inicial`, `temperatura_final` | Temperatura inicial (`30.0`) y final (`0.1`) medidas en habitantes. |
+| `semilla` | Semilla aleatoria fija (`42`) para repetir el mismo experimento. |
+| `activos`, `libres` | Sitios con poste instalado y sitios disponibles sin poste. |
+| `sale`, `entra` | Poste que se retira y sitio libre que se prueba en su lugar. |
+| `delta` | Cambio neto en habitantes alertados tras el intercambio. |
+| `t` | Temperatura actual en ese paso. |
+| `seleccion` | Mejor conjunto de sitios encontrado durante toda la corrida. |
+| `poblacion_alertada` | Total de habitantes cubiertos por esa mejor selección. |
+| `aceptados`, `historial` | Conteo de intercambios aceptados y registro de avance de la corrida. |
 
-a = poblacion alertada
+### Dashboard web (`mapa_postes.py`, `panel_postes.html.j2`, `optimizar_dashboard.js`)
+| Variable | Qué representa |
+|---|---|
+| `seleccion`, `corridas_sa` | Resultados de greedy y recocido que se muestran al abrir el mapa. |
+| `tabla` / `area` | Las `128` coberturas posibles de un hexágono para recalcular rápido en el navegador. |
+| `catalogo` | Posición (`lat`, `lon`, `x`, `y`), tipo (`centro` o `vértice`) y población cercana (`bruta`) de cada sitio. |
+| `escenarios` | Capas comparables en el selector (*Greedy*, *Recocido desde azar*, *Recocido desde greedy*). |
 
-A = poblacion alertada total
-
-F = A / P 100% = porcentaje total de personas alertadas
+### A futuro (NoiseModelling, aún no implementado)
+- `r`: ruido por tesela (simulado con NoiseModelling).
+- `S = ( r - v >= s )`: umbral de sonido suficiente o no suficiente (variable binaria).
 
 
 
@@ -99,4 +167,3 @@ Se puede utilizar a futuro para hacer un analisis considerando ruido. Esta libre
 [repo](https://github.com/Universite-Gustave-Eiffel/NoiseModelling/pkgs/container/noisemodelling)
 
 [página oficial](https://noise-planet.org/noisemodelling.html)
-

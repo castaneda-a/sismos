@@ -2,7 +2,7 @@
 from io import BytesIO
 from base64 import b64encode
 from PIL import Image
-from geometria_cobertura import proporcion_cubierta
+from alerta_sismica.geometria_cobertura import proporcion_cubierta
 from math import pi
 from pathlib import Path
 
@@ -97,7 +97,7 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None, par
                                        datos_postes(sitios))
     entorno = Environment(loader=FileSystemLoader(Path(__file__).parent),
                           autoescape=select_autoescape(default=True))
-    icono = Image.open(Path(__file__).with_name("Icono de Poste.jfif")).convert("RGBA")
+    icono = Image.open(Path(__file__).with_name("icono_poste.jfif")).convert("RGBA")
     icono.thumbnail((72, 72), Image.Resampling.LANCZOS)
     pix = np.array(icono)
     pix[:,:,3] = np.clip(pix[:,:,:3].max(axis=2).astype(float)*12, 0, 255)
@@ -122,6 +122,7 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None, par
         porcentaje=f"{total/sum(malla.poblacion):.2%}", teselas=f"{len(hx):,}",
         universo=f"{sum(malla.poblacion):,.0f}")
     destino = Path(destino)
+    destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(pagina,encoding="utf-8")
     return destino
 
