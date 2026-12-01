@@ -16,7 +16,7 @@ from matplotlib import colors
 from pyproj import Transformer
 
 
-def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None, parametros_sa=None):
+def generar_mapa(malla, seleccion, fracciones, destino=None, *, corridas_sa=None, parametros_sa=None):
     """Representa en Web Mercator los resultados calculados en UTM zona 14N."""
     datos = seleccion.reset_index(drop=True)
     ids = datos.id_sitio.to_numpy(dtype=int)
@@ -121,9 +121,11 @@ def generar_mapa(malla, seleccion, fracciones, destino, *, corridas_sa=None, par
         numero=f"{len(ids):,}", poblacion=f"{total:,.0f}",
         porcentaje=f"{total/sum(malla.poblacion):.2%}", teselas=f"{len(hx):,}",
         universo=f"{sum(malla.poblacion):,.0f}")
+    if destino is None:
+        return pagina
     destino = Path(destino)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(pagina,encoding="utf-8")
+    destino.write_text(pagina, encoding="utf-8")
     return destino
 
 
