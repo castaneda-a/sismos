@@ -1,0 +1,26 @@
+flowchart TD
+    A(["Inicio"]) --> B["Leer teselas y población. Identificar centros y vértices únicos"]
+    B --> C["Verificar qué sitios alcanzan cada tesela con radio de 200 m"]
+    C --> D["Fijar K. Iniciar selección, cobertura y población alertada en cero"]
+    D --> E{"¿Queda presupuesto y hay<br/>población por cubrir?"}
+    E -- No --> Z["Devolver selección, ganancias, población acumulada y cobertura por tesela"]
+    E -- Sí --> F["Evaluar todos los sitios como primer poste y crear la cola de ganancias"]
+    F --> G["Extraer el sitio de mayor ganancia. En empate, elegir el menor ID"]
+    G --> H{"¿Entrada vigente y sitio disponible?"}
+    H -- No --> G
+    H -- Sí --> I["Instalar el poste y registrar su ganancia y el acumulado"]
+    I --> J["Actualizar selección y cobertura en cada tesela alcanzada"]
+    J --> K{"¿Se agotó K o se cubrió toda<br/>la población?"}
+    K -- Sí --> Z
+    K -- No --> L["En las teselas afectadas, evaluar el efecto de añadir cada sitio disponible"]
+    L --> M["Para cada candidato afectado, sumar sus contribuciones nuevas y las que siguen vigentes"]
+    M --> N["Insertar las ganancias actualizadas en la cola e invalidar sus versiones anteriores"]
+    N --> G
+    Z --> O(["Fin"])
+    subgraph CALC["Cómo se evalúa la ganancia de un sitio"]
+        P["En cada tesela alcanzada, añadir el disco hipotético a los discos instalados"] --> Q["Calcular la fracción cubierta por la unión dentro de la tesela, integrando arcos y segmentos"]
+        Q --> R["Multiplicar el aumento de fracción por la población de la tesela"]
+        R --> S["Sumar las contribuciones de todas las teselas alcanzadas"]
+    end
+    F -. cálculo inicial .-> P
+    L -. recálculo local .-> P

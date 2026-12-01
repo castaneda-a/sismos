@@ -1,0 +1,139 @@
+% Fuente autónoma en UTF-8. Compilar dos veces con pdfLaTeX.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tikz,xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{tinta}{HTML}{164E46}
+\definecolor{acento}{HTML}{A64329}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\cabecera}[1]{\section*{\color{tinta}#1}}
+\begin{document}
+{\small ITAM \hfill MAT-14850 · Modelos Matemáticos I · Otoño 2026}\par
+{\color{tinta}\rule{\linewidth}{1pt}}\par
+{\huge\bfseries Ubicación de altoparlantes para la alerta sísmica en la Ciudad de México\par}
+\vspace{3pt}
+{\large Cobertura poblacional con un presupuesto de \(7\,000\) postes}\par
+Máximo Alejandro Fuentes López, Dana Sofia Garduño Maya y Angel Castañeda Garcia
+
+\cabecera{1. Planteamiento del problema}
+Dado un número fijo de postes, ¿en qué centros o vértices de una malla hexagonal conviene instalarlos para alertar al mayor número de habitantes? La unidad de interés es la persona. Cubrir la misma superficie en dos teselas puede tener beneficios distintos si sus densidades poblacionales difieren.
+
+La capa de trabajo contiene \(n=3\,623\) hexágonos regulares \(H_1,\ldots,H_n\). A cada uno le corresponde una población \(P_h\), tomada del campo \texttt{Sum\_POB1}; la suma es \(8\,810\,428\) habitantes. Se trabaja en el plano con la distancia euclidiana y coordenadas proyectadas en metros (WGS 84 / UTM zona 14N, EPSG:32614). La distancia entre centros vecinos es \(500\) m, por lo que el apotema es \(250\) m y el lado mide \(500/\sqrt 3\) m.
+
+Sea \(V\) el conjunto de sitios admisibles. Un vértice compartido representa un único sitio físico, aunque su poste pueda beneficiar a varias teselas. Al reunir las coordenadas coincidentes con una tolerancia de \(10^{-6}\) m, se obtienen \(3\,623\) centros y \(8\,241\) vértices distintos. Por tanto, \(|V|=11\,864\).
+
+Si se instala un poste en \(j\in V\), de coordenadas \(p_j\), su disco de cobertura es \(D_j=\{x\in\mathbb R^2:\|x-p_j\|_2\leq 200\,\mathrm{m}\}\). Para una selección \(S\subseteq V\), definimos la fracción cubierta de cada tesela y la población total alertada por
+\begin{align}
+ f_h(S)&=\frac{\area\!\left(H_h\cap\bigcup_{j\in S}D_j\right)}{\area(H_h)},&
+ F(S)&=\sum_{h=1}^n P_h f_h(S). \label{eq:objetivo}
+\end{align}
+Suponemos que la población se distribuye uniformemente dentro de cada tesela. Así, \(P_h f_h(S)\) estima sus habitantes alertados y puede tener decimales. La unión de discos cuenta una sola vez las áreas donde coinciden dos o más señales.
+
+El problema de optimización es
+\[
+ \boxed{\displaystyle \max_{S\subseteq V} F(S)\qquad
+             \text{sujeto a }\ |S|\leq K,\quad K=7\,000.}
+\]
+Añadir un disco sólo puede ampliar la unión. Por tanto, existe una solución óptima de tamaño exactamente \(K\), incluso si algún poste añadido tiene ganancia nula. Esto permite comparar un algoritmo que agrega postes con otro que los intercambia manteniendo fija la cardinalidad.
+
+\newpage
+\cabecera{2. Cómo se calcula el área cubierta}
+Con un radio de \(200\) m, los únicos sitios que pueden cubrir área positiva de una tesela de esta capa son su centro y sus seis vértices. La implementación comprueba esta propiedad consultando las distancias de los sitios a los polígonos. Una selección local se representa con siete bits, uno por sitio. Hay a lo sumo \(2^7=128\) configuraciones por tesela; se guarda cada fracción ya evaluada para reutilizarla en ambos algoritmos.
+
+\begin{center}
+\begin{tikzpicture}[scale=1.02]
+  \def\hex{(0:2) -- (60:2) -- (120:2) -- (180:2) -- (240:2) -- (300:2) -- cycle}
+  \begin{scope}
+    \clip \hex;
+    \fill[tinta!22] (0,0) circle (1.386);
+    \fill[acento!28] (2,0) circle (1.386);
+    \begin{scope}
+      \clip (0,0) circle (1.386);
+      \fill[acento!58] (2,0) circle (1.386);
+    \end{scope}
+    \draw[tinta,thick] (0,0) circle (1.386);
+    \draw[acento,thick] (2,0) circle (1.386);
+  \end{scope}
+  \draw[thick] \hex;
+  \fill[tinta] (0,0) circle (2pt) node[below left]{\(c\)};
+  \fill[acento] (2,0) circle (2pt) node[right]{\(v\)};
+\end{tikzpicture}\par
+{\small Cobertura de un poste central \(c\) y de un poste en un vértice \(v\).
+La lente más oscura cuenta una sola vez.}
+\end{center}
+
+Un poste central cubre \(\pi(200)^2\) m\(^2\), pues el disco cabe dentro del hexágono. Un poste en un vértice cubre en esa tesela un sector de \(120^\circ\), de área \(\pi(200)^2/3\). En la figura, la distancia entre postes es \(d=500/\sqrt 3\) m. Con \(r=200\) m, la lente común tiene área
+\[
+ L(d)=2r^2\arccos\!\left(\frac d{2r}\right)-\frac d2\sqrt{4r^2-d^2}.
+\]
+Por tanto, los dos postes cubren juntos \(4\pi r^2/3-L(d)\approx146\,352.17\) m\(^2\), el \(67.60\,\%\) de la tesela. Este caso permite comprobar el cálculo general contra una fórmula conocida.
+
+Para cualquier selección local, sea \(R=H_h\cap\bigcup_{j\in S}D_j\). Su frontera consta de tramos rectos y arcos circulares. En cada lado del hexágono se toman los intervalos cubiertos por al menos un disco y se unen los que se solapan. En cada circunferencia se localizan los cruces con los lados y con las demás circunferencias. Entre dos cruces consecutivos basta evaluar el punto medio del arco para saber si está dentro de la tesela y fuera de los demás discos. Los tramos y arcos retenidos forman la frontera orientada de \(R\).
+
+Por el teorema de Green, \(\area(R)=\tfrac12\oint_{\partial R}(x\,dy-y\,dx)\). El código integra analíticamente cada tramo y cada arco en doble precisión y divide por \(\area(H_h)\). El mismo procedimiento resuelve intersecciones dobles y triples, y se usa en todas las evaluaciones de la función objetivo.
+
+\newpage
+\cabecera{3. Dos algoritmos de solución}
+\subsection*{Adición voraz (\textit{greedy adding})}
+Para cada sitio libre \(j\) se calcula su ganancia marginal
+\[
+ g(j\mid S)=F(S\cup\{j\})-F(S)
+ =\sum_{h:\, D_j\cap H_h\ne\varnothing}
+ P_h\bigl[f_h(S\cup\{j\})-f_h(S)\bigr].
+\]
+La ganancia mide los habitantes que pasarían a estar cubiertos al añadir ese poste. Si \(S\subseteq T\), entonces \(g(j\mid S)\geq g(j\mid T)\) para \(j\notin T\): la parte de su disco aún sin cubrir sólo puede reducirse al instalar más postes. Esta propiedad se conoce como \emph{submodularidad}.
+
+\begin{enumerate}
+\item Se parte de \(S=\varnothing\), se evalúan los \(11\,864\) candidatos y se guardan sus ganancias en una cola de prioridad.
+\item Se toma la mayor ganancia vigente y se instala el poste correspondiente. En igualdad exacta se elige el menor identificador.
+\item Se actualiza la cobertura de las teselas alcanzadas. Sólo los sitios que comparten alguna de ellas pueden cambiar de ganancia. Se actualizan sus entradas en la cola y se descartan las versiones obsoletas al extraerlas.
+\item Se repite hasta agotar \(K\) o cubrir toda la población. Se registra la ganancia y la población acumulada después de cada instalación.
+\end{enumerate}
+
+\subsection*{Recocido simulado (\textit{simulated annealing})}
+Se parte de una selección de exactamente \(K\) sitios. En cada paso se elige uniformemente un sitio instalado \(u\in S\) y uno libre \(v\in V\setminus S\). Se propone \(S'=(S\setminus\{u\})\cup\{v\}\) y se calcula \(\Delta=F(S')-F(S)\). Sólo intervienen las teselas que alcanza \(u\) o \(v\). Cuando ambos afectan a la misma tesela, se aplican los dos cambios antes de medir su fracción cubierta.
+
+A temperatura \(T_t>0\), la propuesta se acepta con probabilidad
+\[
+ p_{\rm aceptar}=\begin{cases}
+  1,&\Delta\geq0,\\
+  \exp(\Delta/T_t),&\Delta<0.
+ \end{cases}
+ \qquad
+ T_t=T_0\left(\frac{T_f}{T_0}\right)^{(t-1)/(M-1)}.
+\]
+Si se rechaza la propuesta se conserva \(S\). Se guarda por separado la mejor selección visitada, incluida la inicial. La temperatura se expresa en habitantes: con \(T_t=30\), perder 30 habitantes se acepta con probabilidad \(e^{-1}\approx0.37\). Al enfriarse, esa misma pérdida es cada vez menos probable.
+
+Se ensayaron dos arranques: una muestra aleatoria de \(K\) sitios sin reemplazo y la solución greedy. Ambos usaron \(M=250\,000\) propuestas como máximo, \(T_0=30\), \(T_f=0.1\) y semilla \(42\). El proceso termina al agotar las propuestas o alcanzar cobertura completa. El arranque aleatorio evalúa el recocido como método independiente; el otro mide cuánto puede mejorarse una solución ya construida mediante reubicaciones.
+
+\newpage
+\cabecera{4. Resultados y alcance}
+Con el mismo presupuesto y la misma población de referencia, el recocido iniciado en greedy obtuvo la mayor cobertura de las tres corridas. Reemplazó \(164\) de las \(7\,000\) ubicaciones elegidas por greedy y aumentó la estimación en \(1\,693.20\) habitantes. El recocido iniciado al azar quedó \(5\,178.18\) habitantes por debajo de greedy.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Selección & Habitantes alertados & Cobertura & Diferencia con greedy\\
+\midrule
+Greedy & \(8\,136\,418.61\) & \(92.35\,\%\) & \(0.00\)\\
+Recocido desde azar & \(8\,131\,240.43\) & \(92.29\,\%\) & \(-5\,178.18\)\\
+Recocido desde greedy & \(8\,138\,111.81\) & \(92.37\,\%\) & \(+1\,693.20\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Comprobación.} El cuaderno contrasta las primeras tres decisiones greedy con una evaluación exhaustiva de candidatos. Para las selecciones finales verifica el número de sitios distintos, reconstruye los discos desde sus coordenadas, calcula la unión dentro de cada tesela y vuelve a sumar las contribuciones poblacionales de la ecuación~\eqref{eq:objetivo}. De esta forma se comprueba que las actualizaciones locales dan el mismo resultado que la evaluación del conjunto completo.
+
+\textbf{Interpretación.} La mejora de \(1\,693.20\) habitantes equivale aproximadamente a \(0.0192\) puntos porcentuales de la población de la capa. Es una mejora observada para esta semilla y este calendario de enfriamiento. El experimento no certifica la optimalidad global ni establece que un arranque supere siempre al otro. Además, la cobertura estimada depende de dos supuestos físicos: alcance circular idéntico para todos los altoparlantes y población uniforme dentro de cada tesela. La audibilidad real puede variar con las edificaciones y el ruido ambiental.
+
+\subsection*{Datos y reproducción}
+La capa \emph{Teselas de 500 m para la Ciudad de México} acredita en sus metadatos la colaboración del Gobierno de la Ciudad de México y CentroGeo (2020--2021). Se emplearon las geometrías y la población total del archivo \texttt{hex\_500m\_pob.shp}. El fondo de calles de Esri que aparece en el tablero sirve como referencia visual; todas las distancias y áreas del modelo se calculan en la proyección métrica de la capa.
+
+El cuaderno \emph{Optimización de altoparlantes.ipynb} reproduce las tres corridas con sus parámetros, comprueba sus coberturas y genera el tablero \texttt{Mapa\_postes\_K7000.html}. El cálculo de áreas está en \texttt{geometria\_cobertura.py}; las dos reglas de selección están en \texttt{seleccion\_postes.py} y \texttt{recocido\_simulado.py}. El tablero permite comparar los conjuntos sobre el mismo mapa y consultar cada poste.
+\end{document}
