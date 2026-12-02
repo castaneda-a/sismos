@@ -5,17 +5,28 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#193e38;font:15px/1.5 "Segoe UI",Arial,sans-serif}
 header{background:#103d36;color:#faf9ed;border-bottom:5px solid #c47a41} .wrap{max-width:1510px;margin:auto;padding:22px clamp(16px,4vw,60px)}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:22px}h1,h2,h3,p{margin:0}h1{font:normal clamp(30px,4vw,62px)/1.08 Georgia,serif;letter-spacing:-.045em}header p{color:#c8dcd2;margin-top:8px}.marca{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c2d7ba}.curso{text-align:right;min-width:150px;color:#d7e1ce}
-.metodos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.metodos label{font-weight:600;font-size:15px}.metodos select{font:inherit;padding:7px 12px;color:#193e38;border:1px solid #9cb4aa;border-radius:6px;background:white}.stats{display:flex;gap:5vw;flex-wrap:wrap;margin:0 0 20px;border-bottom:1px solid #ccd6c9;padding-bottom:16px}.stats div{display:grid}.stats b{font:normal clamp(23px,2.5vw,37px) Georgia,serif}.stats span,small{font-size:13px;color:#46625b}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}.card{background:white;border:1px solid #ccd6cb;border-radius:12px;overflow:hidden}.mapbar,.section{padding:17px 20px}.mapbar{display:flex;justify-content:space-between;align-items:center;gap:10px}.mapbar strong,h2{font:normal 24px Georgia,serif}.mapbar span{font-size:13px;color:#527069}
+.metodos{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.metodos label{font-weight:600;font-size:15px}.metodos select{font:inherit;padding:7px 12px;color:#193e38;border:1px solid #9cb4aa;border-radius:6px;background:white}
+.comparacion{margin:0 0 22px;border-bottom:1px solid #ccd6c9;padding-bottom:18px;overflow-x:auto}.comparacion table{width:100%;border-collapse:collapse}.comparacion th,.comparacion td{padding:14px 18px;border-bottom:1px solid #dce4da;text-align:left;vertical-align:middle}.comparacion th{font-size:clamp(13px,1.15vw,16px);letter-spacing:.06em;text-transform:uppercase;color:#46625b;font-weight:700}.comparacion td:first-child{font:600 clamp(18px,1.8vw,24px)/1.25 "Segoe UI",Arial,sans-serif;color:#193e38}.comparacion td:not(:first-child){text-align:right;font:normal clamp(28px,3.2vw,44px)/1.05 Georgia,serif;color:#103d36;font-variant-numeric:tabular-nums}.comparacion th:not(:first-child){text-align:right}.comparacion tbody tr.activo{background:#edf4ef}.comparacion tbody tr.activo td:first-child{color:#15584d}.comparacion .radio{margin-top:12px;font-size:15px;color:#46625b}small{font-size:13px;color:#46625b}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}.card{background:white;border:1px solid #ccd6cb;border-radius:12px;overflow:hidden}.mapbar,.section{padding:17px 20px}.mapbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.mapbar strong,h2{font:normal 24px Georgia,serif}.mapbar span{font-size:13px;color:#527069}.mapbar .metodos{margin:0}
 .frame{height:clamp(430px,64vh,770px);position:relative;background:#e9eeeb}.frame>div:first-child,.frame .bk-root{width:100%;height:100%}.nav{position:absolute;z-index:3;top:12px;left:12px;display:grid;gap:4px}.nav button{background:#fff;color:#143c34;border:1px solid #b6c7bf;box-shadow:0 1px 3px #143c3420;padding:5px 10px}.foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 16px;font-size:13px}.grad{display:inline-block;width:62px;height:8px;background:linear-gradient(90deg,#edf4df,#72c4b7,#11746d);border-radius:3px}.dot{color:#a8381c}.section+.section{border-top:1px solid #dce4da}.section h2{margin-bottom:10px}.section p+p{margin-top:8px}label{font-size:13px}form{display:flex;gap:6px;margin:6px 0}input[type=number]{min-width:0;width:100%;border:1px solid #a9bcb0;border-radius:6px;padding:9px;font:inherit}button{background:#15584d;color:white;border:0;border-radius:6px;cursor:pointer;font:600 14px inherit;font-family:inherit;padding:9px 12px}button:hover{filter:brightness(.93)}.switch{display:block;margin-top:7px}.detail{background:#edf4ef}.detail strong{color:#9a4229}.detail p{font-size:14px}footer{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:24px 0;font-size:14px}footer h3{font:normal 22px Georgia,serif;margin-bottom:6px}a{color:#125c55}.error{color:#9a4229}
-@media(max-width:820px){main{grid-template-columns:1fr}.curso{display:none}footer{grid-template-columns:1fr}.mapbar{flex-wrap:wrap}.stats{gap:14px 26px}.wrap{padding:16px}.frame{height:55vh}}
+@media(max-width:820px){main{grid-template-columns:1fr}.curso{display:none}footer{grid-template-columns:1fr}.wrap{padding:16px}.frame{height:55vh}}
 </style>
 <header><div class="wrap"><div><div class="marca">ITAM &nbsp; / &nbsp; Modelos Matemáticos I</div><h1>Optimización de alertas sísmicas en la CDMX</h1><p>Ubicaciones propuestas y población alertada por la red de altoparlantes.</p></div><div class="curso">MAT-14850<br>Otoño 2026</div></div></header>
-<div class="wrap"><div class="metodos"><label for="metodo">Método de selección</label><select id="metodo">{% for nombre in escenarios %}<option>{{ nombre }}</option>{% endfor %}</select></div><form id="presupuesto" class="metodos"><label for="limite">Postes disponibles</label>
+<div class="wrap"><form id="presupuesto" class="metodos"><label for="limite">Postes disponibles</label>
 <input id="limite" type="range" min="1" max="{{ maximo }}" value="{{ k }}" style="width:min(330px,75vw)">
 <input id="exacto" type="number" aria-label="Presupuesto exacto" min="1" max="{{ maximo }}" value="{{ k }}" required style="width:100px">
-<button id="calcular">Calcular cobertura</button><small id="progreso" role="status">Mapa inicial · K = {{ numero }}</small></form><section class="stats" aria-live="polite"><div><b id="stat-numero">{{ numero }}</b><span>postes seleccionados</span></div><div><b id="stat-poblacion">{{ poblacion }}</b><span>habitantes alertados · estimación</span></div><div><b id="stat-porcentaje">{{ porcentaje }}</b><span>de la población de la capa</span></div><div><b>200 m</b><span>radio de cada poste</span></div></section>
-<main><section class="card"><div class="mapbar"><strong>Mapa de cobertura</strong><span>Acerca con la rueda · Arrastra para recorrer</span></div>
+<button id="calcular">Calcular cobertura</button><small id="progreso" role="status">Mapa inicial · K = {{ numero }}</small></form>
+<section class="comparacion" aria-live="polite">
+<table>
+<thead><tr><th>Método</th><th>Postes</th><th>Habitantes alertados</th><th>% población</th></tr></thead>
+<tbody id="tabla-comparacion">{% for nombre in escenarios %}
+<tr data-metodo="{{ nombre }}"{% if nombre == "Greedy" %} class="activo"{% endif %}><td>{{ nombre }}</td><td>{{ "{:,}".format(escenarios[nombre].cantidad) }}</td><td>{{ escenarios[nombre].habitantes }}</td><td>{{ escenarios[nombre].porcentaje }}</td></tr>{% endfor %}
+</tbody>
+</table>
+<p class="radio"><b>200 m</b> · radio de cada poste</p>
+</section>
+<main><section class="card"><div class="mapbar"><div><strong>Mapa de cobertura</strong><span style="display:block;margin-top:4px">Acerca con la rueda · Arrastra para recorrer</span></div>
+<div class="metodos"><label for="metodo">Método en el mapa</label><select id="metodo">{% for nombre in escenarios %}<option{% if nombre == "Greedy" %} selected{% endif %}>{{ nombre }}</option>{% endfor %}</select></div></div>
 <div class="frame">{{ mapa|safe }}<canvas id="iconos" style="position:absolute;inset:0;pointer-events:none;width:100%;height:100%"></canvas><div class="nav"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="inicio" aria-label="Recuperar vista de la ciudad">Ciudad</button></div></div>
 <div class="foot"><span><img src="{{ icono }}" width="24" style="vertical-align:middle" alt=""> Poste propuesto</span><span>Área cubierta por tesela &nbsp; 0 % <i class="grad"></i> 100 %</span></div></section>
 <aside class="card"><div class="section"><h2>Localizar un hexágono</h2><label for="numero">Identificador FID ({{ fid|min }}–{{ fid|max }})</label>
@@ -26,12 +37,24 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}.card{backg
 <div class="section detail" aria-live="polite"><h2 id="nombre">Ficha del poste</h2><div id="detalle">Selecciona un poste para ver su alcance y la población que cubre.</div></div>
 <div class="section"><h2>Capas visibles</h2><label class="switch"><input type="checkbox" id="verpostes" checked> Postes propuestos</label><label class="switch"><input type="checkbox" id="verteselas" checked> Cobertura por tesela</label><small>Oculta la cobertura para leer mejor las calles.</small></div></aside></main>
 <footer><section><h3>Cartografía y población</h3><p>Las calles y sus nombres provienen de <a href="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer">World Street Map de Esri</a>. La atribución de sus colaboradores aparece en el mapa. El fondo de calles requiere internet.</p><p>La capa «Teselas de 500 m para la Ciudad de México» acredita al Gobierno de la CDMX y CentroGeo (2020–2021). Sus {{ teselas }} hexágonos reúnen {{ universo }} habitantes.</p></section>
-<section><h3>Cómo se estima la cobertura</h3><p>Greedy añade el sitio de mayor ganancia en cada paso. El recocido intercambia un poste instalado por un sitio libre y conserva la mejor configuración visitada. Puedes explorar su arranque aleatorio y su arranque desde greedy. Se supone población uniforme dentro de cada hexágono. El total combina los discos de señal y cuenta una sola vez las áreas compartidas.</p><small>Máximo Alejandro Fuentes López · Dana Sofia Garduño Maya · Angel Castañeda Garcia</small></section></footer></div>
+<section><h3>Cómo se estima la cobertura</h3><p>Greedy añade el sitio de mayor ganancia en cada paso. El recocido intercambia un poste instalado por un sitio libre y conserva la mejor configuración visitada. La tabla compara los tres métodos a la vez; el selector del mapa deja revisar la disposición de postes de cada uno. Se supone población uniforme dentro de cada hexágono. El total combina los discos de señal y cuenta una sola vez las áreas compartidas.</p><small>Máximo Alejandro Fuentes López · Dana Sofia Garduño Maya · Angel Castañeda Garcia</small></section></footer></div>
 <script type="text/plain" id="motor">{% include "optimizar_dashboard.js" %}</script>
 <script>
 const $=id=>document.getElementById(id), modelo=n=>Bokeh.documents[0]?.get_model_by_name(n);
 const escenarios={{ escenarios|tojson }};
+const ordenMetodos={{ escenarios.keys()|list|tojson }};
 let datosGreedy;
+const fmt=n=>n.toLocaleString('es-MX',{maximumFractionDigits:1});
+function actualizarTabla(){
+    const activo=$('metodo').value;
+    $('tabla-comparacion').replaceChildren(...ordenMetodos.map(nombre=>{
+        const e=escenarios[nombre], tr=document.createElement('tr');
+        if(nombre===activo)tr.className='activo';
+        tr.dataset.metodo=nombre;
+        tr.innerHTML='<td>'+nombre+'</td><td>'+fmt(e.cantidad)+'</td><td>'+e.habitantes+'</td><td>'+e.porcentaje+'</td>';
+        return tr;
+    }));
+}
 $('metodo').onchange=()=>{
     const f=modelo('postes'), teselas=modelo('teselas').data_source;
     if(!f)return;
@@ -40,9 +63,7 @@ $('metodo').onchange=()=>{
     f.selected.indices=[];
     f.data=e.postes || datosGreedy;
     teselas.data={...teselas.data,fill_color:e.colores};
-    $('stat-numero').textContent=fmt(e.cantidad);
-    $('stat-poblacion').textContent=e.habitantes;
-    $('stat-porcentaje').textContent=e.porcentaje;
+    actualizarTabla();
     if(hexActual>=0)mostrarHex(hexActual,false);
     actualizarFicha();
 };
@@ -85,7 +106,6 @@ $('presupuesto').onsubmit=async evento=>{
     }catch(err){progreso.textContent='Error al calcular. Se conserva la vista anterior. '+err.message}
     finally{worker?.terminate();if(url)URL.revokeObjectURL(url);controles.forEach(c=>c.disabled=false)}
 };
-const fmt=n=>n.toLocaleString('es-MX',{maximumFractionDigits:1});
 function actualizarFicha(){const f=modelo('postes'),d=f.data,i=f.selected.indices[0],foco=modelo('foco');
 if(i===undefined){foco.data={x:[],y:[],r:[]};$('nombre').textContent='Ficha del poste';$('detalle').textContent='Selecciona un poste para ver su cobertura.';return}
 foco.data={x:[d.x[i]],y:[d.y[i]],r:[d.radio_mapa[i]]};$('nombre').textContent='Poste '+fmt(d.orden[i])+' · '+d.tipo[i];

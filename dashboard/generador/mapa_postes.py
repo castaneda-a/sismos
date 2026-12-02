@@ -95,6 +95,9 @@ def generar_mapa(malla, seleccion, fracciones, destino=None, *, corridas_sa=None
         sitios = np.asarray(corrida.seleccion, dtype=int)
         escenarios[nombre] = escenario(sitios, corrida.fracciones, corrida.poblacion_alertada,
                                        datos_postes(sitios))
+    # Orden de comparación en la tabla / selector del dashboard.
+    orden = ["Recocido desde azar", "Greedy", "Recocido desde greedy"]
+    escenarios = {nombre: escenarios[nombre] for nombre in orden if nombre in escenarios}
     entorno = Environment(loader=FileSystemLoader(Path(__file__).parent),
                           autoescape=select_autoescape(default=True))
     icono = Image.open(Path(__file__).with_name("icono_poste.jfif")).convert("RGBA")

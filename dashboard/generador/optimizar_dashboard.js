@@ -63,5 +63,5 @@ function optimizar({k, filas, pob, area, n, pasos, semilla, t0, tf}) {
     return evaluar(mejores.sort((a,b)=>a-b));
   }
   const g=greedy();
-  return {'Greedy':g,'Recocido desde azar':recocido(null),'Recocido desde greedy':recocido(g.ids)};
+  return {'Recocido desde azar':recocido(null),'Greedy':g,'Recocido desde greedy':recocido(g.ids)};
 }
