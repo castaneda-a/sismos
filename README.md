@@ -66,23 +66,24 @@ Acepta siempre las mejoras y acepta pérdidas temporales con probabilidad `exp(d
 
 
 ## supuestos
-- suponemos un presupuesto fijo y limitado, por ende una cantidad fija de bocinas.
+- S1. Cada altoparlante cubre un círculo de 200 m de radio, igual para todos. El valor se atribuye a especificaciones técnicas del C5 como radio efectivo conservador; representa el “peor de los casos”, ya que sabemos que las bocinas tienen un alcance desde 200 m hasta 350 m de radio.
 
-- cada poste tiene mismo radio de cobertura. Ignoramos ruido.
+- S2. La población se distribuye uniformemente dentro de cada hexágono.
 
-- la poblacion se distribuye uniformemente en la tesela
+- S3. Distancia euclidiana en 2D, sin edificios, obstáculos, terreno ni ruido ambiental (R = 0 en el modelo M0).
 
-- ignoramos la elevacion del terreno y lo suponemos plano (2D)
+- S4. Las ubicaciones posibles son los centros y vértices de la retícula: 11,864 puntos sin repetir.
 
-- Posible instalar postes en vertices y centros de las teselas hexagonales sin importar limitaciones reales. Solo pondremos los postes en esos puntos y no libremente.
+- S5. La población es la residente de 2010 (3,623 hexágonos, 8,810,428 habitantes), constante; no hay población flotante ni reacción humana.
 
-- las teselas vacías de población no pueden tener una bocina. La superficie de estas teselas no se cuenta.
+- S6. El presupuesto es K = 7,000 altoparlantes, valor de trabajo del equipo (50.4 % de los 13,896); no proviene de una fuente, se decidió ese número para que no fuera una solución trivial (que se llenen todas las posiciones y se logre el 100% de esa manera), pero que sea más de la mitad de las posibles posiciones.
 
-- datos desactualizados del 2010
+- S7. La cobertura es binaria por distancia: dentro de los 200 m se recibe la alerta, fuera no.
 
-- suponemos poblacion fija, ignoramos el movimiento de poblaciones (poblacion flotante) a traves del dia.
+- S8. Solo cuenta la red de altoparlantes en vía pública del C5; se ignoran alertas de hospitales, escuelas y sistemas privados.
 
-- Se considera numero de bocinas menor que numero de casillas
+- S9. El recocido usa 250,000 propuestas, temperatura inicial 30, final 0.1 y semilla 42, sin calibración sistemática.
+
 
 
 
